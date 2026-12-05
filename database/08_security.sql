@@ -1,4 +1,4 @@
-USE eco_circulo_db;
+﻿USE eco_circulo_db;
 
 -- Roles de base de datos. Ejecutar con una cuenta administradora.
 CREATE ROLE IF NOT EXISTS 'rol_backend_app';
@@ -6,10 +6,9 @@ CREATE ROLE IF NOT EXISTS 'rol_analista_lectura';
 CREATE ROLE IF NOT EXISTS 'rol_admin_bd';
 
 -- Backend: lectura de datos necesarios y ejecución de operaciones controladas.
-GRANT SELECT ON eco_circulo_db.jugadores TO 'rol_backend_app';
 GRANT SELECT, INSERT, UPDATE ON eco_circulo_db.jugadores TO 'rol_backend_app';
 GRANT SELECT ON eco_circulo_db.roles_sistema TO 'rol_backend_app';
-GRANT SELECT ON eco_circulo_db.jugador_roles TO 'rol_backend_app';
+GRANT SELECT, INSERT ON eco_circulo_db.jugador_roles TO 'rol_backend_app';
 GRANT SELECT ON eco_circulo_db.catalogo_items TO 'rol_backend_app';
 GRANT SELECT ON eco_circulo_db.transacciones TO 'rol_backend_app';
 GRANT SELECT ON eco_circulo_db.auditoria_transacciones TO 'rol_backend_app';
