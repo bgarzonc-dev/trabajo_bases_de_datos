@@ -1,5 +1,5 @@
-﻿USE eco_circulo_db;
-DELIMITER 15
+USE eco_circulo_db;
+DELIMITER $$
 
 CREATE PROCEDURE sp_registrar_compra(
     IN p_id_jugador INT,
@@ -65,7 +65,7 @@ BEGIN
 
     SELECT v_id_tx AS id_transaccion,v_id_inv AS id_inventario,
            v_precio AS monto,v_moneda AS moneda,'completada' AS estado;
-END15
+END$$
 
 CREATE PROCEDURE sp_crear_partida(
     IN p_id_jugador INT,
@@ -131,7 +131,7 @@ BEGIN
     SELECT v_id_partida AS id_partida,'activa' AS estado_partida,
            v_ind AS industria,v_pue AS pueblo,v_nat AS naturaleza,
            v_hab AS habitabilidad;
-END15
+END$$
 
 CREATE PROCEDURE sp_aplicar_decision_turno(
     IN p_id_partida INT,
@@ -230,7 +230,7 @@ BEGIN
     SELECT id_partida,turno_actual,puntaje_industria,puntaje_pueblo,
            puntaje_naturaleza,habitabilidad,estado_partida,fecha_fin
       FROM partidas WHERE id_partida=p_id_partida;
-END15
+END$$
 
 CREATE PROCEDURE sp_abandonar_partida(IN p_id_partida INT, IN p_id_jugador INT)
 BEGIN
@@ -245,7 +245,7 @@ BEGIN
     IF ROW_COUNT()=0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='No se pudo abandonar: partida inexistente, ajena o finalizada.';
     END IF;
-END15
+END$$
 
 CREATE PROCEDURE sp_marcar_transaccion_fallida(IN p_id_transaccion INT)
 BEGIN
@@ -264,7 +264,7 @@ BEGIN
     UPDATE transacciones SET estado_pago='fallida'
      WHERE id_transaccion=p_id_transaccion;
     COMMIT;
-END15
+END$$
 
 CREATE PROCEDURE sp_reembolsar_compra(IN p_id_transaccion INT)
 BEGIN
@@ -289,6 +289,6 @@ BEGIN
      WHERE id_transaccion=p_id_transaccion;
     COMMIT;
     SELECT p_id_transaccion AS id_transaccion,'reembolsada' AS estado;
-END15
+END$$
 
 DELIMITER ;

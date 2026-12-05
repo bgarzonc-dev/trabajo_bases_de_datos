@@ -1,4 +1,4 @@
-﻿USE eco_circulo_db;
+USE eco_circulo_db;
 
 -- Roles de base de datos. Ejecutar con una cuenta administradora.
 CREATE ROLE IF NOT EXISTS 'rol_backend_app';
