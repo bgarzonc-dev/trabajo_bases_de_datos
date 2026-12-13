@@ -36,13 +36,14 @@ GRANT SELECT ON eco_circulo_db.vw_resumen_ventas_jugador TO 'rol_analista_lectur
 -- Administrador de la aplicación: permisos amplios sobre el esquema.
 GRANT ALL PRIVILEGES ON eco_circulo_db.* TO 'rol_admin_bd';
 
--- Los usuarios concretos se crean en el servidor y se asignan manualmente:
--- CREATE USER 'eco_backend'@'localhost' IDENTIFIED BY 'CAMBIAR_PASSWORD_SEGURA';
--- GRANT 'rol_backend_app' TO 'eco_backend'@'localhost';
--- SET DEFAULT ROLE 'rol_backend_app' TO 'eco_backend'@'localhost';
---
--- CREATE USER 'eco_analista'@'localhost' IDENTIFIED BY 'CAMBIAR_PASSWORD_SEGURA';
--- GRANT 'rol_analista_lectura' TO 'eco_analista'@'localhost';
--- SET DEFAULT ROLE 'rol_analista_lectura' TO 'eco_analista'@'localhost';
---
--- No usar root desde Flask.
+-- Creación de usuarios reales y asignación de roles por defecto (cambiar contraseñas en producción)
+CREATE USER IF NOT EXISTS 'eco_backend'@'localhost' IDENTIFIED BY 'EcoBackend_2026!'; 
+GRANT 'rol_backend_app' TO 'eco_backend'@'localhost'; 
+SET DEFAULT ROLE 'rol_backend_app' TO 'eco_backend'@'localhost'; 
+CREATE USER IF NOT EXISTS 'eco_analista'@'localhost' IDENTIFIED BY 'EcoAnalista_2026!'; 
+GRANT 'rol_analista_lectura' TO 'eco_analista'@'localhost'; 
+SET DEFAULT ROLE 'rol_analista_lectura' TO 'eco_analista'@'localhost'; 
+CREATE USER IF NOT EXISTS 'eco_admin'@'localhost' IDENTIFIED BY 'EcoAdmin_2026!'; 
+GRANT 'rol_admin_bd' TO 'eco_admin'@'localhost'; 
+SET DEFAULT ROLE 'rol_admin_bd' TO 'eco_admin'@'localhost'; 
+FLUSH PRIVILEGES;
