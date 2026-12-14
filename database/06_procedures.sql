@@ -1,4 +1,4 @@
-USE eco_circulo_db;
+﻿USE eco_circulo_db;
 DELIMITER $$
 
 CREATE PROCEDURE sp_registrar_compra(
@@ -218,11 +218,18 @@ BEGIN
       (p_id_partida,p_id_evento,p_id_opcion,p_numero_turno,v_hab_final);
 
     -- Victoria: completar 10 decisiones y mantener los cuatro indicadores >= 60.
-    IF v_estado='activa' AND p_numero_turno>=10
-       AND v_nind>=60 AND v_npue>=60 AND v_nnat>=60 AND v_hab_final>=60 THEN
-        UPDATE partidas
-           SET estado_partida='ganada',fecha_fin=CURRENT_TIMESTAMP
-         WHERE id_partida=p_id_partida;
+    IF v_estado='activa' AND p_numero_turno>=10 THEN
+        IF v_nind>=60 AND v_npue>=60 AND v_nnat>=60 AND v_hab_final>=60 THEN
+            UPDATE partidas
+                SET estado_partida='ganada',turno_actual=10,fecha_fin=CURRENT_TIMESTAMP
+            WHERE id_partida=p_id_partida;
+        ELSE
+            UPDATE partidas
+                SET estado_partida='perdida_inhabitable',turno_actual=10,
+                    motivo_derrota='Se completaron los 10 turnos sin alcanzar >= 60 en los 4 indicadores.',
+                    fecha_fin=CURRENT_TIMESTAMP
+            WHERE id_partida=p_id_partida;
+        END IF;
     END IF;
 
     COMMIT;
@@ -292,3 +299,4 @@ BEGIN
 END$$
 
 DELIMITER ;
+
