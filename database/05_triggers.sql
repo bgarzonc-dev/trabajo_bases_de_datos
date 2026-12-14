@@ -1,4 +1,4 @@
-USE eco_circulo_db;
+﻿USE eco_circulo_db;
 DELIMITER $$
 
 -- Impide equipar inventario que pertenezca a otro jugador.
@@ -38,6 +38,10 @@ BEGIN
         SET NEW.estado_partida = 'perdida_inhabitable';
         SET NEW.motivo_derrota = 'La habitabilidad descendió a 15 o menos.';
         SET NEW.fecha_fin = CURRENT_TIMESTAMP;
+    ELSEIF (NEW.puntaje_industria = 0 OR NEW.puntaje_pueblo = 0 OR NEW.puntaje_naturaleza = 0) AND OLD.estado_partida = 'activa' THEN
+        SET NEW.estado_partida = 'perdida_inhabitable';
+        SET NEW.motivo_derrota = 'Colapso total (0) de uno de los tres pilares del ecosistema.';
+        SET NEW.fecha_fin = CURRENT_TIMESTAMP;
     END IF;
 
     -- Las partidas finalizadas no pueden reabrirse.
@@ -74,3 +78,4 @@ BEGIN
 END$$
 
 DELIMITER ;
+
