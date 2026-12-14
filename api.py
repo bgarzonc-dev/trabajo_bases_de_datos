@@ -1,5 +1,6 @@
 import hashlib
 import os
+import datetime
 from urllib.parse import quote_plus
 from dotenv import load_dotenv
 from flask import Flask, jsonify, request
@@ -34,7 +35,7 @@ class Jugador(Base):
     correo = Column(String(120), nullable=False, unique=True)
     contrasena_hash = Column(String(255), nullable=False)
     estado_cuenta = Column(Enum("activo", "suspendido"), nullable=False, default="activo")
-    fecha_registro = Column(DateTime)
+    fecha_registro = Column(DateTime, default=datetime.datetime.utcnow)
 
 
 class RolSistema(Base):

@@ -18,7 +18,7 @@ def limpiar_texto(txt):
 class EcoCirculoApp:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title("Eco CÃ­rculo")
+        self.root.title("Eco Círculo")
         self.root.geometry("820x620")
         self.root.minsize(760, 560)
         self.root.configure(bg="#1b262c")
@@ -67,7 +67,7 @@ class EcoCirculoApp:
             r.raise_for_status()
             return True
         except Exception as e:
-            messagebox.showerror("Error de conexiÃ³n HTTP", f"No se pudo conectar con el backend en {API_URL}:\n{e}")
+            messagebox.showerror("Error de conexión HTTP", f"No se pudo conectar con el backend en {API_URL}:\n{e}")
             self.root.destroy()
             return False
 
@@ -83,7 +83,7 @@ class EcoCirculoApp:
         self.id_jugador = None
         self.id_partida = None
 
-        ttk.Label(self.contenedor, text="ECO CÃRCULO", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(self.contenedor, text="ECO CÍRCULO", style="Title.TLabel").pack(anchor="w")
         ttk.Label(self.contenedor, text="Selecciona tu jugador o registra uno nuevo para comenzar.", style="Subtitle.TLabel").pack(anchor="w", pady=(0, 15))
 
         tabla_frame = ttk.Frame(self.contenedor, style="Main.TFrame")
@@ -125,7 +125,7 @@ class EcoCirculoApp:
     def _seleccionar_jugador(self):
         seleccion = self.tree_jugadores.selection()
         if not seleccion:
-            messagebox.showwarning("SelecciÃ³n requerida", "Selecciona un jugador de la lista.")
+            messagebox.showwarning("Selección requerida", "Selecciona un jugador de la lista.")
             return
         valores = self.tree_jugadores.item(seleccion[0], "values")
         self.id_jugador = int(valores[0])
@@ -148,7 +148,7 @@ class EcoCirculoApp:
         entry_nombre = ttk.Entry(frame, width=38)
         entry_nombre.pack(fill="x", pady=(4, 12))
 
-        ttk.Label(frame, text="Correo electrÃ³nico:", style="CardText.TLabel").pack(anchor="w")
+        ttk.Label(frame, text="Correo electrónico:", style="CardText.TLabel").pack(anchor="w")
         entry_correo = ttk.Entry(frame, width=38)
         entry_correo.pack(fill="x", pady=(4, 16))
 
@@ -163,7 +163,7 @@ class EcoCirculoApp:
             if r.status_code == 201:
                 self.id_jugador = datos["id_jugador"]
                 self.nombre_jugador = nombre
-                messagebox.showinfo("Registro exitoso", f"Jugador '{nombre}' creado con ID {self.id_jugador}.", parent=ventana)
+                messagebox.showinfo("Registro exitoso", f"Jugador '{nombre}' creado correctamente.", parent=ventana)
                 ventana.destroy()
                 self.mostrar_pantalla_tienda()
             else:
@@ -173,11 +173,12 @@ class EcoCirculoApp:
 
     def mostrar_pantalla_tienda(self):
         self._limpiar_pantalla()
+        self.id_partida = None
 
         header = ttk.Frame(self.contenedor, style="Main.TFrame")
         header.pack(fill="x", pady=(0, 12))
-        ttk.Label(header, text="TIENDA DE ARTÃCULOS", style="Title.TLabel").pack(side="left")
-        ttk.Label(header, text=f"Jugador: {self.nombre_jugador} (ID {self.id_jugador})", style="Subtitle.TLabel").pack(side="right", pady=6)
+        ttk.Label(header, text="TIENDA DE ARTÍCULOS", style="Title.TLabel").pack(side="left")
+        ttk.Label(header, text=f"Jugador: {self.nombre_jugador}", style="Subtitle.TLabel").pack(side="right", pady=6)
 
         tabla_frame = ttk.Frame(self.contenedor, style="Main.TFrame")
         tabla_frame.pack(fill="both", expand=True)
@@ -185,7 +186,7 @@ class EcoCirculoApp:
         cols = ("id", "nombre", "tipo", "precio", "bonos", "estado")
         self.tree_tienda = ttk.Treeview(tabla_frame, columns=cols, show="headings", selectmode="browse")
         self.tree_tienda.heading("id", text="ID")
-        self.tree_tienda.heading("nombre", text="ArtÃ­culo")
+        self.tree_tienda.heading("nombre", text="Artículo")
         self.tree_tienda.heading("tipo", text="Tipo")
         self.tree_tienda.heading("precio", text="Precio")
         self.tree_tienda.heading("bonos", text="Bonos (Ind / Pue / Nat)")
@@ -206,7 +207,7 @@ class EcoCirculoApp:
 
         botones = ttk.Frame(self.contenedor, style="Main.TFrame")
         botones.pack(fill="x", pady=(15, 0))
-        ttk.Button(botones, text="Comprar artÃ­culo seleccionado", style="Secondary.TButton", command=self._comprar_articulo).pack(side="left")
+        ttk.Button(botones, text="Comprar artículo seleccionado", style="Secondary.TButton", command=self._comprar_articulo).pack(side="left")
         ttk.Button(botones, text="Iniciar / Retomar partida", style="Primary.TButton", command=self._preparar_partida).pack(side="left", padx=(10, 0))
         ttk.Button(botones, text="Cambiar jugador", style="Danger.TButton", command=self.mostrar_pantalla_jugadores).pack(side="right")
 
@@ -221,30 +222,45 @@ class EcoCirculoApp:
     def _comprar_articulo(self):
         seleccion = self.tree_tienda.selection()
         if not seleccion:
-            messagebox.showwarning("SelecciÃ³n requerida", "Selecciona un artÃ­culo para comprar.")
+            messagebox.showwarning("Selección requerida", "Selecciona un artículo para comprar.")
             return
         id_item = int(self.tree_tienda.item(seleccion[0], "values")[0])
         ref = f"REF_HTTP_{self.id_jugador}_{id_item}_{random.randint(1000, 9999)}"
         r = requests.post(f"{API_URL}/compras", json={"id_jugador": self.id_jugador, "id_item": id_item, "metodo_pago": "tarjeta", "referencia_externa": ref}, timeout=5)
         datos = r.json()
         if r.status_code == 201:
-            messagebox.showinfo("Compra exitosa", f"TransacciÃ³n #{datos['id_transaccion']}\nInventario #{datos['id_inventario']}\nMonto: {datos['monto']} {datos['moneda']}")
+            messagebox.showinfo("Compra exitosa", f"Compra registrada correctamente.\nMonto: {datos['monto']} {datos['moneda']}")
             self._cargar_tienda()
         else:
             messagebox.showerror("Bloqueo BD", datos.get("error", "No se pudo completar la compra."))
+
+    def _cerrar_partida_en_bd(self, id_partida_objetivo):
+        try:
+            requests.post(
+                f"{API_URL}/partidas/{id_partida_objetivo}/abandonar",
+                json={"id_jugador": self.id_jugador},
+                timeout=5,
+            )
+        except Exception:
+            pass
 
     def _preparar_partida(self):
         r = requests.get(f"{API_URL}/jugadores/{self.id_jugador}/partida-activa", timeout=5)
         partida = r.json().get("partida")
         if partida:
-            self.id_partida = partida["id_partida"]
-            messagebox.showinfo("Partida activa", f"Retomando partida #{partida['id_partida']} (Turno {partida['turno_actual']}).")
-            self._iniciar_bucle_juego()
-            return
+            turno_bd = int(partida["turno_actual"])
+            # Si la BD dejó una partida activa con turno > 10 (ya terminada), se libera para permitir una nueva
+            if turno_bd > 10 or partida["estado_partida"] != "activa":
+                self._cerrar_partida_en_bd(partida["id_partida"])
+            else:
+                self.id_partida = partida["id_partida"]
+                messagebox.showinfo("Partida activa", f"Retomando partida en curso (Turno {turno_bd} / 10).")
+                self._iniciar_bucle_juego()
+                return
 
         inv = requests.get(f"{API_URL}/jugadores/{self.id_jugador}/inventario", timeout=5).json()
         if not inv:
-            messagebox.showinfo("Sin artÃ­culos", "No tienes artÃ­culos en tu inventario. Se iniciarÃ¡ con valores base (50).")
+            messagebox.showinfo("Sin artículos", "No tienes artículos en tu inventario. Se iniciará con valores base (50).")
             self._crear_partida(None)
         else:
             self._mostrar_seleccion_equipamiento(inv)
@@ -252,7 +268,7 @@ class EcoCirculoApp:
     def _mostrar_seleccion_equipamiento(self, inventario):
         self._limpiar_pantalla()
         ttk.Label(self.contenedor, text="CREAR NUEVA PARTIDA", style="Title.TLabel").pack(anchor="w")
-        ttk.Label(self.contenedor, text="Elige un artÃ­culo de tu inventario para equipar antes de iniciar:", style="Subtitle.TLabel").pack(anchor="w", pady=(0, 15))
+        ttk.Label(self.contenedor, text="Elige un artículo de tu inventario para equipar antes de iniciar:", style="Subtitle.TLabel").pack(anchor="w", pady=(0, 15))
 
         tabla_frame = ttk.Frame(self.contenedor, style="Main.TFrame")
         tabla_frame.pack(fill="both", expand=True)
@@ -260,7 +276,7 @@ class EcoCirculoApp:
         cols = ("id_inv", "nombre", "tipo", "bonos")
         tree_inv = ttk.Treeview(tabla_frame, columns=cols, show="headings", selectmode="browse")
         tree_inv.heading("id_inv", text="ID Inv.")
-        tree_inv.heading("nombre", text="ArtÃ­culo")
+        tree_inv.heading("nombre", text="Artículo")
         tree_inv.heading("tipo", text="Tipo")
         tree_inv.heading("bonos", text="Bonos")
         tree_inv.column("id_inv", width=80, anchor="center")
@@ -279,12 +295,12 @@ class EcoCirculoApp:
         def equipar_y_crear():
             sel = tree_inv.selection()
             if not sel:
-                messagebox.showwarning("SelecciÃ³n requerida", "Selecciona un artÃ­culo o elige jugar sin equipar.")
+                messagebox.showwarning("Selección requerida", "Selecciona un artículo o elige jugar sin equipar.")
                 return
             self._crear_partida(int(tree_inv.item(sel[0], "values")[0]))
 
         ttk.Button(botones, text="Equipar seleccionado y jugar", style="Primary.TButton", command=equipar_y_crear).pack(side="left")
-        ttk.Button(botones, text="Jugar sin equipar artÃ­culo", style="Secondary.TButton", command=lambda: self._crear_partida(None)).pack(side="left", padx=(10, 0))
+        ttk.Button(botones, text="Jugar sin equipar artículo", style="Secondary.TButton", command=lambda: self._crear_partida(None)).pack(side="left", padx=(10, 0))
         ttk.Button(botones, text="Volver a la tienda", style="Danger.TButton", command=self.mostrar_pantalla_tienda).pack(side="right")
 
     def _crear_partida(self, id_inv_elegido):
@@ -292,7 +308,10 @@ class EcoCirculoApp:
         datos = r.json()
         if r.status_code == 201:
             self.id_partida = datos["id_partida"]
-            messagebox.showinfo(f"Partida creada #{datos['id_partida']}", f"Industria: {datos['industria']} | Pueblo: {datos['pueblo']}\nNaturaleza: {datos['naturaleza']} | Habitabilidad: {datos['habitabilidad']}")
+            messagebox.showinfo(
+                "Partida iniciada",
+                f"Industria: {datos['industria']} | Pueblo: {datos['pueblo']}\nNaturaleza: {datos['naturaleza']} | Habitabilidad: {datos['habitabilidad']}",
+            )
             self._iniciar_bucle_juego()
         else:
             messagebox.showerror("Error BD", datos.get("error", "No se pudo crear partida."))
@@ -306,10 +325,16 @@ class EcoCirculoApp:
         self._limpiar_pantalla()
         p = requests.get(f"{API_URL}/partidas/{self.id_partida}", timeout=5).json()
 
+        turno_actual = int(p["turno_actual"])
+        completada_por_turnos = p["estado_partida"] == "activa" and turno_actual > 10
+        partida_terminada = p["estado_partida"] != "activa" or turno_actual > 10
+        turno_mostrado = min(turno_actual, 10)
+        estado_mostrado = "GANADA" if completada_por_turnos else p["estado_partida"].upper()
+
         header = ttk.Frame(self.contenedor, style="Main.TFrame")
         header.pack(fill="x", pady=(0, 12))
-        ttk.Label(header, text=f"PARTIDA #{self.id_partida}  |  TURNO {p['turno_actual']} / 10", style="Title.TLabel").pack(side="left")
-        ttk.Label(header, text=f"Estado: {p['estado_partida'].upper()}", style="Subtitle.TLabel").pack(side="right", pady=6)
+        ttk.Label(header, text=f"ECO CÍRCULO  |  TURNO {turno_mostrado} / 10", style="Title.TLabel").pack(side="left")
+        ttk.Label(header, text=f"Estado: {estado_mostrado}", style="Subtitle.TLabel").pack(side="right", pady=6)
 
         stats_card = ttk.Frame(self.contenedor, padding=15, style="Card.TFrame")
         stats_card.pack(fill="x", pady=(0, 15))
@@ -324,15 +349,20 @@ class EcoCirculoApp:
             barra["value"] = max(0, min(100, float(valor)))
             barra.pack(fill="x", pady=(6, 0))
 
-        if p["estado_partida"] != "activa":
+        if partida_terminada:
+            if completada_por_turnos:
+                self._cerrar_partida_en_bd(self.id_partida)
+            self.id_partida = None
+
             fin_card = ttk.Frame(self.contenedor, padding=24, style="Card.TFrame")
             fin_card.pack(fill="both", expand=True)
-            if p["estado_partida"] == "ganada":
-                titulo = "Â¡FELICIDADES! HAS GANADO LA PARTIDA"
-                mensaje = "Has logrado mantener el equilibrio ecolÃ³gico durante los 10 turnos."
+            if p["estado_partida"] == "ganada" or completada_por_turnos:
+                titulo = "¡FELICIDADES! HAS GANADO LA PARTIDA"
+                mensaje = "Has logrado mantener el equilibrio ecológico durante los 10 turnos."
             else:
                 titulo = f"FIN DE LA PARTIDA ({p['estado_partida'].upper()})"
-                mensaje = f"Motivo: {limpiar_texto(p['motivo_derrota'])}"
+                motivo = limpiar_texto(p["motivo_derrota"]) or "Sin motivo registrado."
+                mensaje = f"Motivo: {motivo}"
             ttk.Label(fin_card, text=titulo, style="CardTitle.TLabel").pack(anchor="w", pady=(0, 10))
             ttk.Label(fin_card, text=mensaje, style="CardText.TLabel", wraplength=720).pack(anchor="w", pady=(0, 20))
             ttk.Button(fin_card, text="Volver a la tienda", style="Primary.TButton", command=self.mostrar_pantalla_tienda).pack(anchor="w")
@@ -356,7 +386,7 @@ class EcoCirculoApp:
                 evento_card,
                 text=f"[{idx}]  {limpiar_texto(op['etiqueta'])}",
                 style="Option.TButton",
-                command=lambda id_ev=evento["id_evento"], id_op=op["id_opcion"], turno=p["turno_actual"]: self._aplicar_decision(id_ev, id_op, turno),
+                command=lambda id_ev=evento["id_evento"], id_op=op["id_opcion"], turno=turno_actual: self._aplicar_decision(id_ev, id_op, turno),
             ).pack(fill="x", pady=5)
 
         footer = ttk.Frame(self.contenedor, style="Main.TFrame")
@@ -366,17 +396,16 @@ class EcoCirculoApp:
     def _aplicar_decision(self, id_evento, id_opcion, turno_actual):
         r = requests.post(f"{API_URL}/partidas/{self.id_partida}/decision", json={"id_evento": id_evento, "id_opcion": id_opcion, "numero_turno": turno_actual}, timeout=5)
         if r.status_code != 200:
-            messagebox.showerror("Error BD", r.json().get("error", "Error al aplicar decisiÃ³n."))
+            messagebox.showerror("Error BD", r.json().get("error", "Error al aplicar decisión."))
         self._renderizar_turno()
 
     def _abandonar_partida(self):
-        if not messagebox.askyesno("Abandonar partida", "Â¿Seguro que deseas abandonar la partida actual?"):
+        if not messagebox.askyesno("Abandonar partida", "¿Seguro que deseas abandonar la partida actual?"):
             return
         r = requests.post(f"{API_URL}/partidas/{self.id_partida}/abandonar", json={"id_jugador": self.id_jugador}, timeout=5)
         if r.status_code == 200:
+            self.id_partida = None
             messagebox.showinfo("Partida abandonada", "Has abandonado la partida.")
             self.mostrar_pantalla_tienda()
         else:
             messagebox.showerror("Error BD", r.json().get("error", "No se pudo abandonar."))
-
-
