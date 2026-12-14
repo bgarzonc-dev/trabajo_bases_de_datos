@@ -324,7 +324,7 @@ class EcoCirculoApp:
             barra["value"] = max(0, min(100, float(valor)))
             barra.pack(fill="x", pady=(6, 0))
 
-        if p["estado_partida"] != "activa" or int(p["turno_actual"]) > 10:
+        if p["estado_partida"] != "activa":
             fin_card = ttk.Frame(self.contenedor, padding=24, style="Card.TFrame")
             fin_card.pack(fill="both", expand=True)
             if p["estado_partida"] == "ganada":
@@ -378,4 +378,5 @@ class EcoCirculoApp:
             self.mostrar_pantalla_tienda()
         else:
             messagebox.showerror("Error BD", r.json().get("error", "No se pudo abandonar."))
+
 
