@@ -6,13 +6,17 @@ import requests
 API_URL = "http://127.0.0.1:5000"
 
 
+import unicodedata
+
 def limpiar_texto(txt):
     if not isinstance(txt, str):
         return txt
-    try:
-        return txt.encode("latin1").decode("utf-8")
-    except Exception:
-        return txt
+    for _ in range(2):
+        try:
+            txt = txt.encode("latin1").decode("utf-8")
+        except Exception:
+            break
+    return "".join(c for c in unicodedata.normalize("NFD", txt) if unicodedata.category(c) != "Mn")
 
 
 class EcoCirculoApp:
